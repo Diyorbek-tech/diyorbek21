@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>CV</title>
+  <!-- CV sayt ma'lumotlaridan chiziladi. PDF: node tools/build.mjs. Tilni tanlash: cv.html?lang=en -->
+  <style>
+    @font-face { font-family: Onest; src: url(assets/fonts/onest-latin.woff2); font-weight: 100 900; }
+    @font-face { font-family: Onest; src: url(assets/fonts/onest-cyrillic.woff2); font-weight: 100 900; unicode-range: U+0400-04FF; }
+    @page { size: A4; margin: 10mm 16mm; }
+    * { box-sizing: border-box; margin: 0; }
+    body { max-width: 178mm; margin: auto; color: #10182a; font: 8.7pt/1.32 Onest, sans-serif; }
+    h1 { font-size: 25pt; letter-spacing: -0.03em; line-height: 1.1; }
+    .role { margin: 1mm 0 3mm; color: #b0440a; font-size: 12pt; font-weight: 600; }
+    a { color: inherit; }
+    .contacts { display: flex; flex-wrap: wrap; gap: 1mm 6mm; padding: 0; list-style: none; }
+    h2 { margin: 3.2mm 0 1.6mm; padding-bottom: 1mm; border-bottom: 1px solid #c9d1df; font-size: 13pt; }
+    .row { display: grid; grid-template-columns: 44mm 1fr; gap: 4mm; margin-bottom: 1.4mm; break-inside: avoid; }
+    .row > :first-child { color: #526079; }
+    h3 { font-size: 10.5pt; }
+    h2 { break-after: avoid; }
+  </style>
+</head>
+<body>
+  <main id="cv"></main>
+  <script>
+    const asked = new URLSearchParams(location.search).get("lang");
+    window.DX = { lang: ["uz", "en", "ru"].includes(asked) ? asked : "uz" };
+    document.documentElement.lang = DX.lang;
+  </script>
+  <script src="js/data/profile.js"></script>
+  <script src="js/data/skills.js"></script>
+  <script src="js/data/projects.js"></script>
+  <script src="js/data/experience.js"></script>
+  <script src="js/i18n/uz.js"></script>
+  <script src="js/i18n/en.js"></script>
+  <script src="js/i18n/ru.js"></script>
+  <script src="js/i18n.js"></script>
+  <script>
+    const { t, profile } = DX;
+    const text = (v) => (typeof v === "object" ? t(v) : v);
+    const period = (e) => (e.to === undefined ? e.from : `${e.from} – ${e.to ?? t("experience.present")}`);
+    const row = (left, title, ...lines) => `<div class="row"><div>${left}</div><div><h3>${title}</h3>${lines.filter(Boolean).map((l) => `<p>${l}</p>`).join("")}</div></div>`;
+    const bare = (url) => url.replace(/^https:\/\/(www\.)?|\/$/g, "");
+    document.title = `${profile.name} | CV`;
+    document.getElementById("cv").innerHTML = `
+      <h1>${profile.name}</h1>
+      <p class="role">${t("hero.roles")[0]}</p>
+      <ul class="contacts"><li><a href="mailto:${profile.email}">${profile.email}</a></li>${profile.socials.filter((s) => s.url).map((s) => `<li><a href="${s.url}">${bare(s.url)}</a></li>`).join("")}</ul>
+      <h2>${t("about.title")}</h2><p>${t("about.text")}</p>
+      <h2>${t("experience.title")}</h2>
+      ${DX.experience.map((e) => row(period(e), text(e.title), text(e.place), e.text && text(e.text))).join("")}
+      <h2>${t("projects.title")}</h2>
+      ${DX.projects.map((p) => row(p.name, text(p.subtitle), text(p.summary), p.tech.join(", "), p.github && `<a href="${p.github}">${bare(p.github)}</a>`)).join("")}
+      <h2>${t("skills.title")}</h2>
+      ${DX.skills.map((g) => `<div class="row"><div>${text(g.title)}</div><div>${g.items.map(text).join(", ")}</div></div>`).join("")}
+      <h2>${t("about.education")}</h2>
+      ${DX.education.map((e) => row(period(e), text(e.title), text(e.place))).join("")}`;
+  </script>
+</body>
+</html>
